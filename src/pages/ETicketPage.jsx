@@ -575,13 +575,25 @@ function CustomerWaterAddedBox({
 
 const TICKET_THEME_KEY = "alamo_eticket_display_mode";
 
+function TicketModeIcon({ name }) {
+  return (
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="18" height="18"
+      fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      {name === "sun" ? (
+        <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2m16 0h2M4.9 4.9l1.5 1.5m11.2 11.2 1.5 1.5M19.1 4.9l-1.5 1.5M6.4 17.6l-1.5 1.5" /></>
+      ) : <path d="M20.9 14a8.6 8.6 0 0 1-10.9-10.9A8.6 8.6 0 1 0 20.9 14Z" />}
+    </svg>
+  );
+}
+
 function TicketSegment({ label, choices, value, onChange }) {
   return (
     <div className="ticket-segment" role="group" aria-label={label}
       data-selected={value === choices[1].value ? "right" : "left"}>
-      {choices.map(({value: choice, label: text}) => (
+      {choices.map(({value: choice, label: text, icon}) => (
         <button key={choice} type="button" aria-pressed={value === choice}
-          onClick={() => onChange(choice)}>{text}</button>
+          aria-label={text} title={icon ? text : undefined}
+          onClick={() => onChange(choice)}>{icon ? <TicketModeIcon name={icon} /> : text}</button>
       ))}
     </div>
   );
@@ -594,7 +606,7 @@ function TicketHeader({ title, mode, onModeChange, language, onLanguageChange, t
       <div className="ticket-header-controls">
         <TicketSegment label={t("languageMode")} choices={[{value:"en",label:"ENG"},{value:"es",label:"ESP"}]}
           value={language} onChange={onLanguageChange} />
-        <TicketSegment label={t("displayMode")} choices={[{value:"day",label:t("dayMode")},{value:"night",label:t("nightMode")}]}
+        <TicketSegment label={t("displayMode")} choices={[{value:"day",label:t("dayMode"),icon:"sun"},{value:"night",label:t("nightMode"),icon:"moon"}]}
           value={mode} onChange={onModeChange} />
       </div>
     </div>
