@@ -9,6 +9,7 @@ const CENTRAL_TZ = "America/Chicago";
 const UI_TEXT = {
   en: {
     displayMode: "Display",
+    languageMode: "Language",
     dayMode: "Day",
     nightMode: "Night",
     btcEticket: "Alamo Concrete eTicket",
@@ -86,6 +87,7 @@ const UI_TEXT = {
   },
   es: {
     displayMode: "Pantalla",
+    languageMode: "Idioma",
     dayMode: "Día",
     nightMode: "Noche",
     btcEticket: "Alamo Concrete eTicket",
@@ -573,17 +575,27 @@ function CustomerWaterAddedBox({
 
 const TICKET_THEME_KEY = "alamo_eticket_display_mode";
 
-function TicketDisplayMode({ mode, onChange, t }) {
+function TicketSegment({ label, choices, value, onChange }) {
   return (
-    <div className="ticket-display-mode" role="group" aria-label={t("displayMode")}>
-      <span>{t("displayMode")}</span>
-      <div className="ticket-display-options">
-        <button type="button" aria-pressed={mode === "day"} onClick={() => onChange("day")}>
-          <span aria-hidden="true">☀</span> {t("dayMode")}
-        </button>
-        <button type="button" aria-pressed={mode === "night"} onClick={() => onChange("night")}>
-          <span aria-hidden="true">☾</span> {t("nightMode")}
-        </button>
+    <div className="ticket-segment" role="group" aria-label={label}
+      data-selected={value === choices[1].value ? "right" : "left"}>
+      {choices.map(({value: choice, label: text}) => (
+        <button key={choice} type="button" aria-pressed={value === choice}
+          onClick={() => onChange(choice)}>{text}</button>
+      ))}
+    </div>
+  );
+}
+
+function TicketHeader({ title, mode, onModeChange, language, onLanguageChange, t }) {
+  return (
+    <div className="ticket-header">
+      <div className="panel-title">{title}</div>
+      <div className="ticket-header-controls">
+        <TicketSegment label={t("languageMode")} choices={[{value:"en",label:"ENG"},{value:"es",label:"ESP"}]}
+          value={language} onChange={onLanguageChange} />
+        <TicketSegment label={t("displayMode")} choices={[{value:"day",label:t("dayMode")},{value:"night",label:t("nightMode")}]}
+          value={mode} onChange={onModeChange} />
       </div>
     </div>
   );
@@ -1478,8 +1490,8 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
     return (
       <div className="app-shell alamo-ticket-shell" data-display-mode={displayMode} style={{ padding: 16 }}>
         <div className="panel-card" style={{ maxWidth: 760, margin: "0 auto" }}>
-          <div className="panel-title">Alamo Concrete · {t("signedEticket")}</div>
-          <TicketDisplayMode mode={displayMode} onChange={changeDisplayMode} t={t} />
+          <TicketHeader title={`Alamo Concrete · ${t("signedEticket")}`}
+            mode={displayMode} onModeChange={changeDisplayMode} language={language} onLanguageChange={setLanguage} t={t} />
 
           {success ? <div className="message-box">{success}</div> : null}
 
@@ -1597,73 +1609,8 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
   return (
     <div className="app-shell alamo-ticket-shell" data-display-mode={displayMode} style={{ padding: 14 }}>
       <div className="panel-card" style={{ maxWidth: 760, margin: "0 auto" }}>
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            marginBottom: 12,
-          }}
-        >
-          <div
-            className="panel-title"
-            style={{
-              marginBottom: 0,
-            }}
-          >
-            {t("btcEticket")}
-          </div>
-
-          <div
-            style={{
-              display: "flex",
-              background: "var(--panel-2)",
-              border: "1px solid var(--border)",
-              borderRadius: 999,
-              padding: 4,
-              overflow: "hidden",
-              minWidth: isPhone ? 120 : 150,
-            }}
-          >
-            <button
-              type="button"
-              onClick={() => setLanguage("en")}
-              style={{
-                flex: 1,
-                border: "none",
-                borderRadius: 999,
-                padding: isPhone ? "6px 10px" : "8px 14px",
-                fontWeight: 900,
-                fontSize: isPhone ? 12 : 14,
-                color: language === "en" ? "var(--on-accent)" : "var(--muted)",
-                background: language === "en" ? "var(--accent)" : "transparent",
-                transition: "all 0.2s ease",
-              }}
-            >
-              ENG
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setLanguage("es")}
-              style={{
-                flex: 1,
-                border: "none",
-                borderRadius: 999,
-                padding: isPhone ? "6px 10px" : "8px 14px",
-                fontWeight: 900,
-                fontSize: isPhone ? 12 : 14,
-                color: language === "es" ? "var(--on-accent)" : "var(--muted)",
-                background: language === "es" ? "var(--accent)" : "transparent",
-                transition: "all 0.2s ease",
-              }}
-            >
-              ESP
-            </button>
-          </div>
-        </div>
-
-        <TicketDisplayMode mode={displayMode} onChange={changeDisplayMode} t={t} />
+        <TicketHeader title={t("btcEticket")}
+          mode={displayMode} onModeChange={changeDisplayMode} language={language} onLanguageChange={setLanguage} t={t} />
 
         <div className="ticket-step-nav"
           style={{

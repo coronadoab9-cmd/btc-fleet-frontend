@@ -42,7 +42,7 @@
   color: var(--on-accent);
   background: var(--accent);
 }
-.alamo-ticket-shell .primary-btn:hover {background: var(--accent-2);}
+@media (hover: hover) { .alamo-ticket-shell .primary-btn:hover { background: var(--accent-2); } }
 .alamo-ticket-shell .secondary-btn {
   background: var(--panel);
   border: 1px solid var(--control-border);
@@ -83,33 +83,69 @@
   --warning-text: #ffe0a3;
   color-scheme: dark;
 }
-.alamo-ticket-shell .ticket-display-mode {
+/* Matching pill controls: both groups always remain next to each other. */
+.alamo-ticket-shell .ticket-header {
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
-  gap: 8px; margin: 2px 0 14px; color: var(--text); font-weight: 700;
+  gap: 10px 14px; margin-bottom: 14px;
 }
-.alamo-ticket-shell .ticket-display-options {
-  display: inline-flex; border: 1px solid var(--control-border);
-  border-radius: 12px; overflow: hidden; background: var(--panel);
+.alamo-ticket-shell .ticket-header .panel-title {
+  margin: 0; flex: 1 1 180px; min-width: 0;
 }
-.alamo-ticket-shell .ticket-display-options button {
-  min-height: 44px; min-width: 76px; padding: 5px 10px;
-  border: 0; border-radius: 0; color: var(--text); background: var(--panel);
-  font-weight: 800; cursor: pointer;
+.alamo-ticket-shell .ticket-header-controls {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px; width: min(100%, 296px); flex: 0 1 296px;
+  margin-left: auto;
 }
-.alamo-ticket-shell .ticket-display-options button + button {
-  border-left: 1px solid var(--control-border);
+.alamo-ticket-shell .ticket-segment {
+  position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  isolation: isolate; min-width: 0; padding: 2px;
+  border: 1px solid var(--control-border); border-radius: 999px;
+  background: var(--panel-2);
 }
-.alamo-ticket-shell .ticket-display-options button[aria-pressed="true"] {
-  background: var(--accent); color: var(--on-accent);
+.alamo-ticket-shell .ticket-segment::before {
+  content: ""; position: absolute; z-index: -1; inset: 2px auto 2px 2px;
+  width: calc((100% - 4px) / 2); border-radius: 999px;
+  background: var(--accent); transform: translateX(0);
+  transition: transform 170ms cubic-bezier(.2,.75,.25,1), background-color 140ms ease;
 }
-.alamo-ticket-shell .ticket-display-options button:focus-visible {outline-offset: -3px;}
+.alamo-ticket-shell .ticket-segment[data-selected="right"]::before {
+  transform: translateX(100%);
+}
+.alamo-ticket-shell .ticket-segment button {
+  min-width: 0; min-height: 44px; padding: 3px 4px;
+  border: 0; border-radius: 999px; color: var(--text); background: transparent;
+  font-weight: 800; font-size: 12px; line-height: 1.1;
+  white-space: nowrap; cursor: pointer; touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 140ms ease, transform 100ms ease;
+}
+.alamo-ticket-shell .ticket-segment button[aria-pressed="true"] {
+  color: var(--on-accent);
+}
+.alamo-ticket-shell .ticket-segment button:active {transform: scale(.95);}
+.alamo-ticket-shell .ticket-segment button:focus-visible {outline-offset: -3px;}
+@media (max-width: 620px) {
+  .alamo-ticket-shell .ticket-header .panel-title {flex-basis: 100%;}
+  .alamo-ticket-shell .ticket-header-controls {width: 100%; max-width: 314px; margin-left: 0; flex: 0 1 100%;}
+}
 .alamo-ticket-shell .ticket-step-nav {flex-wrap: wrap;}
 .alamo-ticket-shell .ticket-step-nav [aria-current="step"] {
   text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px;
 }
 .alamo-ticket-shell .primary-btn,
-.alamo-ticket-shell .secondary-btn {min-height: 44px;}
+.alamo-ticket-shell .secondary-btn {
+  min-height: 44px; border-radius: 14px; touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 160ms ease, color 140ms ease, border-color 160ms ease, transform 100ms ease, box-shadow 160ms ease;
+}
+.alamo-ticket-shell .primary-btn:not(:disabled):active,
+.alamo-ticket-shell .secondary-btn:not(:disabled):active {transform: scale(.98);}
+.alamo-ticket-shell :is(.primary-btn,.secondary-btn):disabled {cursor: not-allowed; opacity: .65;}
+@media (prefers-reduced-motion: reduce) {
+  .alamo-ticket-shell :is(.primary-btn,.secondary-btn,.ticket-segment button),
+  .alamo-ticket-shell .ticket-segment::before {transition: none!important; transform: none;}
+  .alamo-ticket-shell .ticket-segment[data-selected="right"]::before {transform: translateX(100%);}
+}
 @media (max-width: 360px) {
-  .alamo-ticket-shell .ticket-display-options button {min-width: 70px;}
   .alamo-ticket-shell .ticket-step-nav {font-size: 13px; gap: 9px!important;}
 }
