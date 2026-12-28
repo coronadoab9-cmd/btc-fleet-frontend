@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { apiFetch, buildEticketPdfUrl } from "../lib/api";
+import "./alamo-ticket.css";
 
 const API_QR_TERMS = "https://app.btcfleet.app/terms/delivery/2026-08-field-test";
 const CENTRAL_TZ = "America/Chicago";
@@ -7,7 +8,7 @@ const CENTRAL_TZ = "America/Chicago";
 
 const UI_TEXT = {
   en: {
-    btcEticket: "BTC eTicket",
+    btcEticket: "Alamo Concrete eTicket",
     signedEticket: "Signed eTicket",
     driver: "Driver",
     qc: "QC",
@@ -55,7 +56,7 @@ const UI_TEXT = {
     finalSignatureType: "Final Signature Type",
     customerSignature: "Customer Signature",
     driverSignatureCustomerNotAvailable: "Driver Signature / Customer Not Available",
-    btcTerms: "BTC Terms & Conditions",
+    btcTerms: "Delivery Terms & Conditions",
     ticketAcceptance: "Ticket Acceptance",
     acceptedDelivery: "Accepted Delivery",
     rejectedDelivery: "Rejected Delivery",
@@ -81,7 +82,7 @@ const UI_TEXT = {
     languageButton: "Español"
   },
   es: {
-    btcEticket: "BTC eTicket",
+    btcEticket: "Alamo Concrete eTicket",
     signedEticket: "eTicket firmado",
     driver: "Chofer",
     qc: "QC",
@@ -129,7 +130,7 @@ const UI_TEXT = {
     finalSignatureType: "Tipo de firma final",
     customerSignature: "Firma del cliente",
     driverSignatureCustomerNotAvailable: "Firma del chofer / Cliente no disponible",
-    btcTerms: "Términos y condiciones de BTC",
+    btcTerms: "Términos y condiciones de entrega",
     ticketAcceptance: "Aceptación del ticket",
     acceptedDelivery: "Entrega aceptada",
     rejectedDelivery: "Entrega rechazada",
@@ -376,7 +377,7 @@ function InfoNotice({ children }) {
         border: "1px solid var(--border)",
         borderRadius: 14,
         padding: 14,
-        color: "#d7e7f7",
+        color: "#334155",
         lineHeight: 1.5,
         marginTop: 10, // 👈 ADD THIS
       }}
@@ -404,7 +405,7 @@ function QrCard({ title, url }) {
       <div
         style={{
           fontWeight: 800,
-          color: "#fff",
+          color: "var(--text)",
           marginBottom: 12,
           fontSize: 12,
           whiteSpace: window.innerWidth <= 600 ? "normal" : "nowrap",
@@ -453,7 +454,7 @@ function WaterInfoBox({ title, value, isPhone }) {
 
       <div
         style={{
-          color: "#fff",
+          color: "var(--text)",
           fontWeight: 900,
           fontSize: isPhone ? 22 : 38,
           marginTop: 12,
@@ -524,7 +525,7 @@ function CustomerWaterAddedBox({
 
         <div
           style={{
-            color: "#fff",
+            color: "var(--text)",
             fontSize: isPhone ? 20 : 28,
             fontWeight: 900,
             minWidth: isPhone ? 90 : 130,
@@ -565,6 +566,11 @@ function CustomerWaterAddedBox({
 }
 
 export default function ETicketPage() {
+  useEffect(() => {
+    const previousTitle = document.title;
+    document.title = "Alamo Concrete eTicket";
+    return () => { document.title = previousTitle; };
+  }, []);
   const token = useMemo(() => {
     const parts = window.location.pathname.split("/");
     return parts[parts.length - 1] || "";
@@ -1428,18 +1434,18 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
   }, []);
 
   if (loading) {
-    return <div className="full-screen-center">{t("loadingTicket")}</div>;
+    return <div className="full-screen-center alamo-ticket-shell">{t("loadingTicket")}</div>;
   }
 
   if (error && !ticket) {
-    return <div className="full-screen-center">{error}</div>;
+    return <div className="full-screen-center alamo-ticket-shell">{error}</div>;
   }
 
   if (signed) {
     return (
-      <div className="app-shell" style={{ padding: 16 }}>
+      <div className="app-shell alamo-ticket-shell" style={{ padding: 16 }}>
         <div className="panel-card" style={{ maxWidth: 760, margin: "0 auto" }}>
-          <div className="panel-title">{t("signedEticket")}</div>
+          <div className="panel-title">Alamo Concrete · {t("signedEticket")}</div>
 
           {success ? <div className="message-box">{success}</div> : null}
 
@@ -1487,7 +1493,7 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
           >
             <div
               style={{
-                color: "#fff",
+                color: "var(--text)",
                 fontWeight: 800,
                 fontSize: 18,
               }}
@@ -1555,7 +1561,7 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
   }
 
   return (
-    <div className="app-shell" style={{ padding: 14 }}>
+    <div className="app-shell alamo-ticket-shell" style={{ padding: 14 }}>
       <div className="panel-card" style={{ maxWidth: 760, margin: "0 auto" }}>
         <div
           style={{
@@ -1596,7 +1602,7 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
                 fontWeight: 900,
                 fontSize: isPhone ? 12 : 14,
                 color: language === "en" ? "#fff" : "var(--muted)",
-                background: language === "en" ? "#f97316" : "transparent",
+                background: language === "en" ? "var(--accent)" : "transparent",
                 transition: "all 0.2s ease",
               }}
             >
@@ -1614,7 +1620,7 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
                 fontWeight: 900,
                 fontSize: isPhone ? 12 : 14,
                 color: language === "es" ? "#fff" : "var(--muted)",
-                background: language === "es" ? "#f97316" : "transparent",
+                background: language === "es" ? "var(--accent)" : "transparent",
                 transition: "all 0.2s ease",
               }}
             >
@@ -1632,19 +1638,19 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
             fontWeight: 700,
           }}
         >
-          <span style={{ color: step === 1 ? "#fff" : "var(--muted)" }}>
+          <span style={{ color: step === 1 ? "var(--text)" : "var(--muted)" }}>
             {t("driver")}
           </span>
-          <span style={{ color: step === 2 ? "#fff" : "var(--muted)" }}>
+          <span style={{ color: step === 2 ? "var(--text)" : "var(--muted)" }}>
             {t("qc")}
           </span>
-          <span style={{ color: step === 3 ? "#fff" : "var(--muted)" }}>
+          <span style={{ color: step === 3 ? "var(--text)" : "var(--muted)" }}>
             {t("ticket")}
           </span>
-          <span style={{ color: step === 4 ? "#fff" : "var(--muted)" }}>
+          <span style={{ color: step === 4 ? "var(--text)" : "var(--muted)" }}>
             {t("water")}
           </span>
-          <span style={{ color: step === 5 ? "#fff" : "var(--muted)" }}>
+          <span style={{ color: step === 5 ? "var(--text)" : "var(--muted)" }}>
             {t("submit")}
           </span>
         </div>
@@ -1661,8 +1667,8 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
                   style={{
                     marginTop: 16,
                     padding: isPhone ? "18px 16px" : "20px 24px",
-                    background: "#163B5C",
-                    border: "1px solid #4380AA",
+                    background: "#e0f2fe",
+                    border: "1px solid #94b9d8",
                     borderRadius: 14,
                     boxShadow: "0 4px 12px rgba(0, 0, 0, 0.20)",
                     textAlign: "center",
@@ -1670,7 +1676,7 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
                 >
                   <div
                     style={{
-                      color: "#B8D9F0",
+                      color: "#075985",
                       fontSize: isPhone ? 16 : 18,
                       fontWeight: 900,
                       marginBottom: 10,
@@ -1684,7 +1690,7 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
 
                   <div
                     style={{
-                      color: "#F1F6FA",
+                      color: "#172b45",
                       fontSize: isPhone ? 17 : 19,
                       fontWeight: 750,
                       lineHeight: 1.55,
@@ -1723,7 +1729,7 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
 
                 <div
                   style={{
-                    color: "#fff",
+                    color: "var(--text)",
                     fontSize: isPhone ? 42 : 56,
                     fontWeight: 950,
                     lineHeight: 1,
@@ -1751,7 +1757,7 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
               <div
                 style={{
                   fontWeight: 900,
-                  color: "#fff",
+                  color: "var(--text)",
                   marginBottom: 12,
                   fontSize: 20,
                   textAlign: "center",
@@ -1765,7 +1771,7 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
                   style={{
                     width: isPhone ? 620 : "100%",
                     borderCollapse: "collapse",
-                    color: "#fff",
+                    color: "var(--text)",
                     fontSize: isPhone ? 14 : 15,
                   }}
                 >
@@ -1796,7 +1802,7 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
                           <td
                             key={j}
                             style={{
-                              borderBottom: "1px solid rgba(255,255,255,0.08)",
+                              borderBottom: "1px solid rgba(36,62,90,0.12)",
                               padding: 8,
                               fontWeight: j === 0 ? 800 : 700,
                             }}
@@ -1886,7 +1892,7 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
                 >
                   <div
                     style={{
-                      color: "#fff",
+                      color: "var(--text)",
                       fontWeight: 900,
                       fontSize: 15,
                       marginBottom: 10,
@@ -1952,7 +1958,7 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
                       fontSize: 42,
                       fontWeight: 900,
                       marginTop: 12,
-                      color: "#fff",
+                      color: "var(--text)",
                     }}
                   >
                     <span style={{ whiteSpace: "nowrap" }}>
@@ -2020,7 +2026,7 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
                       style={{
                         fontSize: isPhone ? 28 : 40,
                         fontWeight: 900,
-                        color: "#fff",
+                        color: "var(--text)",
                         whiteSpace: "nowrap",
                       }}
                     >
@@ -2091,9 +2097,9 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
                 <>
                   <div
                     style={{
-                      background: "rgba(255,165,0,0.10)",
-                      border: "1px solid rgba(255,165,0,0.35)",
-                      color: "#f3f4f6",
+                      background: "rgba(234,179,8,0.10)",
+                      border: "1px solid rgba(161,98,7,0.35)",
+                      color: "#713f12",
                       borderRadius: 12,
                       padding: "12px 14px",
                       marginTop: 12,
@@ -2179,7 +2185,7 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
               <div
                 style={{
                   fontWeight: 900,
-                  color: "#fff",
+                  color: "var(--text)",
                   textAlign: "center",
                   marginBottom: 12,
                   fontSize: 20,
@@ -2193,7 +2199,7 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
                   style={{
                     width: isPhone ? 760 : "100%",
                     borderCollapse: "collapse",
-                    color: "#fff",
+                    color: "var(--text)",
                     fontSize: isPhone ? 11 : 12,
                   }}
                 >
@@ -2230,7 +2236,7 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
                           <td
                             key={j}
                             style={{
-                              borderBottom: "1px solid rgba(255,255,255,0.08)",
+                              borderBottom: "1px solid rgba(36,62,90,0.12)",
                               padding: 6,
                             }}
                           >
@@ -2248,7 +2254,7 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
               {error ? (
                 <div
                   style={{
-                    color: "#fecaca",
+                    color: "#991b1b",
                     fontWeight: 900,
                     fontSize: 18,
                     marginBottom: 10,
@@ -2460,16 +2466,16 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
 
             {false && curbLineSignature === "Customer / Contractor Signature" ? (
               <>
-                <div style={{ marginTop: 18, color: "#fff", fontWeight: 800 }}>
+                <div style={{ marginTop: 18, color: "var(--text)", fontWeight: 800 }}>
                   {t("curbLineSignature")}
                 </div>
 
                 {curbLineSignature === "Customer / Contractor Signature" ? (
                   <div
                     style={{
-                      background: "rgba(255,165,0,0.10)",
-                      border: "1px solid rgba(255,165,0,0.35)",
-                      color: "#f3f4f6",
+                      background: "rgba(234,179,8,0.10)",
+                      border: "1px solid rgba(161,98,7,0.35)",
+                      color: "#713f12",
                       borderRadius: 12,
                       padding: "12px 14px",
                       marginBottom: 12,
@@ -2546,7 +2552,7 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
               {error ? (
                 <div
                   style={{
-                    color: "#fecaca",
+                    color: "#991b1b",
                     fontWeight: 900,
                     fontSize: 18,
                     marginBottom: 10,
@@ -2613,11 +2619,11 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
                   justifyContent: "center",
                 }}
               >
-                <div style={{ fontWeight: 900, fontSize: 18, color: "#fff" }}>
+                <div style={{ fontWeight: 900, fontSize: 18, color: "var(--text)" }}>
                   {t("qcWaterAdded")}
                 </div>
 
-                <div style={{ fontWeight: 900, fontSize: 32, color: "#fff", marginTop: 4 }}>
+                <div style={{ fontWeight: 900, fontSize: 32, color: "var(--text)", marginTop: 4 }}>
                   {formatGallons(qcWaterAdded)}
                 </div>
               </div>
@@ -2635,11 +2641,11 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
                   justifyContent: "center",
                 }}
               >
-                <div style={{ fontWeight: 900, fontSize: 18, color: "#fff" }}>
+                <div style={{ fontWeight: 900, fontSize: 18, color: "var(--text)" }}>
                   {t("customerWaterAdded")}
                 </div>
 
-                <div style={{ fontWeight: 900, fontSize: 32, color: "#fff", marginTop: 4 }}>
+                <div style={{ fontWeight: 900, fontSize: 32, color: "var(--text)", marginTop: 4 }}>
                   {formatGallons(customerWaterAdded)}
                 </div>
 
@@ -2718,7 +2724,7 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
               <div
                 style={{
                   fontWeight: 900,
-                  color: "#fff",
+                  color: "var(--text)",
                   textAlign: "center",
                   marginBottom: 12,
                   fontSize: 18,
@@ -2732,7 +2738,7 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
                   style={{
                     width: isPhone ? 760 : "100%",
                     borderCollapse: "collapse",
-                    color: "#fff",
+                    color: "var(--text)",
                     fontSize: isPhone ? 11 : 12,
                   }}
                 >
@@ -2769,7 +2775,7 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
                           <td
                             key={j}
                             style={{
-                              borderBottom: "1px solid rgba(255,255,255,0.08)",
+                              borderBottom: "1px solid rgba(36,62,90,0.12)",
                               padding: 6,
                             }}
                           >
@@ -2786,7 +2792,7 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
             <div
               style={{
                 marginTop: 18,
-                color: "#fff",
+                color: "var(--text)",
                 fontWeight: 800,
                 textAlign: "center",
               }}
@@ -2876,7 +2882,7 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
               {error ? (
                 <div
                   style={{
-                    color: "#fecaca",
+                    color: "#991b1b",
                     fontWeight: 900,
                     fontSize: 18,
                     marginBottom: 10,
