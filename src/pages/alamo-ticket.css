@@ -9,6 +9,17 @@
   --muted: #475569;
   --accent: #152840;
   --accent-2: #234767;
+  --on-accent: #ffffff;
+  --control-border: #64748b;
+  --focus: #087ea4;
+  --notice-text: #334155;
+  --job-bg: #e0f2fe;
+  --job-border: #647b90;
+  --job-label: #0c4a6e;
+  --warning-bg: #fef3c7;
+  --warning-border: #a16207;
+  --warning-text: #713f12;
+  color-scheme: light;
   --danger: #991b1b;
   --success: #166534;
   --warning: #a16207;
@@ -28,21 +39,77 @@
   line-height: 1.25;
 }
 .alamo-ticket-shell .primary-btn {
-  color: #fff;
+  color: var(--on-accent);
   background: var(--accent);
 }
 .alamo-ticket-shell .primary-btn:hover {background: var(--accent-2);}
 .alamo-ticket-shell .secondary-btn {
-  background: #fff;
-  border: 1px solid #8097b0;
+  background: var(--panel);
+  border: 1px solid var(--control-border);
   color: var(--accent);
 }
 .alamo-ticket-shell .asset-row {border-color: var(--border);}
 .alamo-ticket-shell .asset-row strong {color: var(--text);}
-.alamo-ticket-shell :is(input,select) {color: var(--text); background: #fff;}
+.alamo-ticket-shell :is(input,select) {color: var(--text); background: var(--panel); border-color: var(--control-border);}
 .alamo-ticket-shell .message-box {color: var(--success);}
-.alamo-ticket-shell :is(button,input,select):focus-visible {outline: 2px solid #087ea4; outline-offset: 2px;}
+.alamo-ticket-shell :is(button,input,select):focus-visible {outline: 2px solid var(--focus); outline-offset: 2px;}
 /* Signature capture remains white ink on the original dark canvas. */
 .alamo-ticket-shell .signature-canvas {background: #0b1a2b;}
 
 .alamo-ticket-shell.full-screen-center {color: var(--text);}
+
+/* Parked-driver display choice. No sensor permissions or changes to ticket state. */
+.alamo-ticket-shell[data-display-mode="night"] {
+  --bg: #0b1220;
+  --bg-soft: #111827;
+  --panel: #111827;
+  --panel-2: #1c2738;
+  --border: #3c526a;
+  --text: #e5edf5;
+  --muted: #b8c9d9;
+  --accent: #80c4df;
+  --accent-2: #a5d8ea;
+  --on-accent: #0b1220;
+  --control-border: #8297ac;
+  --focus: #a5d8ea;
+  --notice-text: #d1dfec;
+  --job-bg: #1c3448;
+  --job-border: #8297ac;
+  --job-label: #a5d8ea;
+  --danger: #ffb4b4;
+  --success: #a7e6bd;
+  --warning-bg: #352817;
+  --warning-border: #f2c66d;
+  --warning-text: #ffe0a3;
+  color-scheme: dark;
+}
+.alamo-ticket-shell .ticket-display-mode {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: 8px; margin: 2px 0 14px; color: var(--text); font-weight: 700;
+}
+.alamo-ticket-shell .ticket-display-options {
+  display: inline-flex; border: 1px solid var(--control-border);
+  border-radius: 12px; overflow: hidden; background: var(--panel);
+}
+.alamo-ticket-shell .ticket-display-options button {
+  min-height: 44px; min-width: 76px; padding: 5px 10px;
+  border: 0; border-radius: 0; color: var(--text); background: var(--panel);
+  font-weight: 800; cursor: pointer;
+}
+.alamo-ticket-shell .ticket-display-options button + button {
+  border-left: 1px solid var(--control-border);
+}
+.alamo-ticket-shell .ticket-display-options button[aria-pressed="true"] {
+  background: var(--accent); color: var(--on-accent);
+}
+.alamo-ticket-shell .ticket-display-options button:focus-visible {outline-offset: -3px;}
+.alamo-ticket-shell .ticket-step-nav {flex-wrap: wrap;}
+.alamo-ticket-shell .ticket-step-nav [aria-current="step"] {
+  text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px;
+}
+.alamo-ticket-shell .primary-btn,
+.alamo-ticket-shell .secondary-btn {min-height: 44px;}
+@media (max-width: 360px) {
+  .alamo-ticket-shell .ticket-display-options button {min-width: 70px;}
+  .alamo-ticket-shell .ticket-step-nav {font-size: 13px; gap: 9px!important;}
+}

@@ -8,6 +8,9 @@ const CENTRAL_TZ = "America/Chicago";
 
 const UI_TEXT = {
   en: {
+    displayMode: "Display",
+    dayMode: "Day",
+    nightMode: "Night",
     btcEticket: "Alamo Concrete eTicket",
     signedEticket: "Signed eTicket",
     driver: "Driver",
@@ -82,6 +85,9 @@ const UI_TEXT = {
     languageButton: "Español"
   },
   es: {
+    displayMode: "Pantalla",
+    dayMode: "Día",
+    nightMode: "Noche",
     btcEticket: "Alamo Concrete eTicket",
     signedEticket: "eTicket firmado",
     driver: "Chofer",
@@ -377,7 +383,7 @@ function InfoNotice({ children }) {
         border: "1px solid var(--border)",
         borderRadius: 14,
         padding: 14,
-        color: "#334155",
+        color: "var(--notice-text)",
         lineHeight: 1.5,
         marginTop: 10, // 👈 ADD THIS
       }}
@@ -565,7 +571,34 @@ function CustomerWaterAddedBox({
   );
 }
 
+const TICKET_THEME_KEY = "alamo_eticket_display_mode";
+
+function TicketDisplayMode({ mode, onChange, t }) {
+  return (
+    <div className="ticket-display-mode" role="group" aria-label={t("displayMode")}>
+      <span>{t("displayMode")}</span>
+      <div className="ticket-display-options">
+        <button type="button" aria-pressed={mode === "day"} onClick={() => onChange("day")}>
+          <span aria-hidden="true">☀</span> {t("dayMode")}
+        </button>
+        <button type="button" aria-pressed={mode === "night"} onClick={() => onChange("night")}>
+          <span aria-hidden="true">☾</span> {t("nightMode")}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export default function ETicketPage() {
+  const [displayMode, setDisplayMode] = useState(() => {
+    try { return localStorage.getItem(TICKET_THEME_KEY) === "night" ? "night" : "day"; }
+    catch { return "day"; }
+  });
+  function changeDisplayMode(mode) {
+    setDisplayMode(mode);
+    try { localStorage.setItem(TICKET_THEME_KEY, mode); } catch { /* storage may be unavailable */ }
+  }
+
   useEffect(() => {
     const previousTitle = document.title;
     document.title = "Alamo Concrete eTicket";
@@ -1434,18 +1467,19 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
   }, []);
 
   if (loading) {
-    return <div className="full-screen-center alamo-ticket-shell">{t("loadingTicket")}</div>;
+    return <div className="full-screen-center alamo-ticket-shell" data-display-mode={displayMode}>{t("loadingTicket")}</div>;
   }
 
   if (error && !ticket) {
-    return <div className="full-screen-center alamo-ticket-shell">{error}</div>;
+    return <div className="full-screen-center alamo-ticket-shell" data-display-mode={displayMode}>{error}</div>;
   }
 
   if (signed) {
     return (
-      <div className="app-shell alamo-ticket-shell" style={{ padding: 16 }}>
+      <div className="app-shell alamo-ticket-shell" data-display-mode={displayMode} style={{ padding: 16 }}>
         <div className="panel-card" style={{ maxWidth: 760, margin: "0 auto" }}>
           <div className="panel-title">Alamo Concrete · {t("signedEticket")}</div>
+          <TicketDisplayMode mode={displayMode} onChange={changeDisplayMode} t={t} />
 
           {success ? <div className="message-box">{success}</div> : null}
 
@@ -1561,7 +1595,7 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
   }
 
   return (
-    <div className="app-shell alamo-ticket-shell" style={{ padding: 14 }}>
+    <div className="app-shell alamo-ticket-shell" data-display-mode={displayMode} style={{ padding: 14 }}>
       <div className="panel-card" style={{ maxWidth: 760, margin: "0 auto" }}>
         <div
           style={{
@@ -1601,7 +1635,7 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
                 padding: isPhone ? "6px 10px" : "8px 14px",
                 fontWeight: 900,
                 fontSize: isPhone ? 12 : 14,
-                color: language === "en" ? "#fff" : "var(--muted)",
+                color: language === "en" ? "var(--on-accent)" : "var(--muted)",
                 background: language === "en" ? "var(--accent)" : "transparent",
                 transition: "all 0.2s ease",
               }}
@@ -1619,7 +1653,7 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
                 padding: isPhone ? "6px 10px" : "8px 14px",
                 fontWeight: 900,
                 fontSize: isPhone ? 12 : 14,
-                color: language === "es" ? "#fff" : "var(--muted)",
+                color: language === "es" ? "var(--on-accent)" : "var(--muted)",
                 background: language === "es" ? "var(--accent)" : "transparent",
                 transition: "all 0.2s ease",
               }}
@@ -1629,7 +1663,9 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
           </div>
         </div>
 
-        <div
+        <TicketDisplayMode mode={displayMode} onChange={changeDisplayMode} t={t} />
+
+        <div className="ticket-step-nav"
           style={{
             display: "flex",
             gap: 12,
@@ -1638,19 +1674,19 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
             fontWeight: 700,
           }}
         >
-          <span style={{ color: step === 1 ? "var(--text)" : "var(--muted)" }}>
+          <span aria-current={step === 1 ? "step" : undefined} style={{ color: step === 1 ? "var(--text)" : "var(--muted)" }}>
             {t("driver")}
           </span>
-          <span style={{ color: step === 2 ? "var(--text)" : "var(--muted)" }}>
+          <span aria-current={step === 2 ? "step" : undefined} style={{ color: step === 2 ? "var(--text)" : "var(--muted)" }}>
             {t("qc")}
           </span>
-          <span style={{ color: step === 3 ? "var(--text)" : "var(--muted)" }}>
+          <span aria-current={step === 3 ? "step" : undefined} style={{ color: step === 3 ? "var(--text)" : "var(--muted)" }}>
             {t("ticket")}
           </span>
-          <span style={{ color: step === 4 ? "var(--text)" : "var(--muted)" }}>
+          <span aria-current={step === 4 ? "step" : undefined} style={{ color: step === 4 ? "var(--text)" : "var(--muted)" }}>
             {t("water")}
           </span>
-          <span style={{ color: step === 5 ? "var(--text)" : "var(--muted)" }}>
+          <span aria-current={step === 5 ? "step" : undefined} style={{ color: step === 5 ? "var(--text)" : "var(--muted)" }}>
             {t("submit")}
           </span>
         </div>
@@ -1667,8 +1703,8 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
                   style={{
                     marginTop: 16,
                     padding: isPhone ? "18px 16px" : "20px 24px",
-                    background: "#e0f2fe",
-                    border: "1px solid #94b9d8",
+                    background: "var(--job-bg)",
+                    border: "1px solid var(--job-border)",
                     borderRadius: 14,
                     boxShadow: "0 4px 12px rgba(0, 0, 0, 0.20)",
                     textAlign: "center",
@@ -1676,7 +1712,7 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
                 >
                   <div
                     style={{
-                      color: "#075985",
+                      color: "var(--job-label)",
                       fontSize: isPhone ? 16 : 18,
                       fontWeight: 900,
                       marginBottom: 10,
@@ -1690,7 +1726,7 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
 
                   <div
                     style={{
-                      color: "#172b45",
+                      color: "var(--text)",
                       fontSize: isPhone ? 17 : 19,
                       fontWeight: 750,
                       lineHeight: 1.55,
@@ -1802,7 +1838,7 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
                           <td
                             key={j}
                             style={{
-                              borderBottom: "1px solid rgba(36,62,90,0.12)",
+                              borderBottom: "1px solid var(--border)",
                               padding: 8,
                               fontWeight: j === 0 ? 800 : 700,
                             }}
@@ -2097,9 +2133,9 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
                 <>
                   <div
                     style={{
-                      background: "rgba(234,179,8,0.10)",
-                      border: "1px solid rgba(161,98,7,0.35)",
-                      color: "#713f12",
+                      background: "var(--warning-bg)",
+                      border: "1px solid var(--warning-border)",
+                      color: "var(--warning-text)",
                       borderRadius: 12,
                       padding: "12px 14px",
                       marginTop: 12,
@@ -2236,7 +2272,7 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
                           <td
                             key={j}
                             style={{
-                              borderBottom: "1px solid rgba(36,62,90,0.12)",
+                              borderBottom: "1px solid var(--border)",
                               padding: 6,
                             }}
                           >
@@ -2254,7 +2290,7 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
               {error ? (
                 <div
                   style={{
-                    color: "#991b1b",
+                    color: "var(--danger)",
                     fontWeight: 900,
                     fontSize: 18,
                     marginBottom: 10,
@@ -2473,9 +2509,9 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
                 {curbLineSignature === "Customer / Contractor Signature" ? (
                   <div
                     style={{
-                      background: "rgba(234,179,8,0.10)",
-                      border: "1px solid rgba(161,98,7,0.35)",
-                      color: "#713f12",
+                      background: "var(--warning-bg)",
+                      border: "1px solid var(--warning-border)",
+                      color: "var(--warning-text)",
                       borderRadius: 12,
                       padding: "12px 14px",
                       marginBottom: 12,
@@ -2552,7 +2588,7 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
               {error ? (
                 <div
                   style={{
-                    color: "#991b1b",
+                    color: "var(--danger)",
                     fontWeight: 900,
                     fontSize: 18,
                     marginBottom: 10,
@@ -2775,7 +2811,7 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
                           <td
                             key={j}
                             style={{
-                              borderBottom: "1px solid rgba(36,62,90,0.12)",
+                              borderBottom: "1px solid var(--border)",
                               padding: 6,
                             }}
                           >
@@ -2882,7 +2918,7 @@ function setupCanvas(canvas, bg = "#0b1a2b", existingDataUrl = "") {
               {error ? (
                 <div
                   style={{
-                    color: "#991b1b",
+                    color: "var(--danger)",
                     fontWeight: 900,
                     fontSize: 18,
                     marginBottom: 10,
